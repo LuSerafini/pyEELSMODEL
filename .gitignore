@@ -9,6 +9,7 @@ dist/
 
 #virtual python env
 venv/
+envpyEELSMODEL/ 
 
 # Pyton derived notebook files
 examples/*.py
