@@ -60,12 +60,16 @@ class Voigt(Component):
         p4.sethasgradient(False)
         self._addparameter(p4)
 
+        self._setname('Voigt')  #Luca:this name was missing, there is only one Voigt component, so the name should be unique
+
+
     def calculate(self):
         E = self.energy_axis
         self.data = self.voigt(E, self.parameters[0].getvalue(),
                                self.parameters[1].getvalue(),
                                self.parameters[2].getvalue(),
                                self.parameters[3].getvalue())
+
 
     def voigt(self, x, A, centre, gamma, sigma):
         """

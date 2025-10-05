@@ -883,6 +883,43 @@ class Spectrum:
         if logscale:
             tempplt.yscale('log')
 
+
+    def plot_Lu(self, xlimits=None, externalplt=None, use_e_axis=True, **kwargs):
+        """
+        Plot the spectrum
+
+        Parameters
+        ----------
+        externalplt : matplotlib reference
+              A reference to an external matplotlib reference, if None we use
+              our own matplotlib and create a new figure.
+        use_e_axis: bool
+            Indicates if the x-axis in the energy axis or if the pixel value
+            of the detector will be used to visualize the data.
+
+        """
+        tempplt = plt
+        if type(externalplt) == type(plt):
+            tempplt = externalplt
+        else:
+            #create our own figure
+            plt.figure()
+
+        if use_e_axis:
+            if xlimits is not None:
+                ind0 = self.get_energy_index(xlimits[0])
+                ind1 = self.get_energy_index(xlimits[1])
+                tempplt.plot(self.energy_axis[ind0:ind1], self.data[ind0:ind1], **kwargs)
+            else:
+                tempplt.plot(self.energy_axis, self.data, **kwargs)
+            tempplt.xlabel(r'Energy Loss [eV]')
+        else:
+            tempplt.plot(self.data, **kwargs)
+
+        tempplt.ylabel('Counts')
+
+
+
     def show_excluded_region(self, **kwargs):
         """
         Shows the points which are excluded from the fit.

@@ -213,7 +213,7 @@ class MultiSpectrum(Spectrum):
             The multispectrum which is inside the filename
         """
         dmfile = dmReader(filename)
-        print(dmfile['data'].ndim)
+        #print(dmfile['data'].ndim)  #Luca commented this as it is unnecessary line left from testing
         if dmfile['data'].ndim == 3:
             data = np.swapaxes(dmfile['data'], 0, 2)
             e_axis = dmfile['coords'][0]
@@ -693,7 +693,7 @@ class MultiSpectrum(Spectrum):
 
             else:
                 s = self.copy()
-                s.data = self.data / other.data
+                s.data = self.data / other.datatru
                 s.multidata = self.multidata / other.multidata
 
                 return s

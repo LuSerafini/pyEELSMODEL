@@ -22,7 +22,7 @@ class ThicknessEstimator(Operator):
     def log_ratio_method(self):
         """
         Calculates the inelastic mean free path by esitmating the zero loss
-        peak. The estimated zlp is stored in the .zlp attribute. The inelastic
+        peak. The estimated zlp is stored in the .zlp attribute. The inelastic         #Luca: this description is wrong as: self.tlambda = np.log(It / Izlp). No inelastic mean free path is estimated
         mean free path is stored in the .tlambda attribute
         """
         if self.model_type == 'Mirrored':
@@ -51,6 +51,10 @@ class ThicknessEstimator(Operator):
 
         It = self.spectrum.multidata.sum(2)  # total integral
         Izlp = self.zlp.multidata.sum(2)  # zero loss integral
+
+        self.It=It #Luca: added for errortesting
+        self.Izlp=Izlp #Luca: added for errortesting
+        
         self.tlambda = np.log(It / Izlp)
 
     def extract_vacuum(self, threshold, show_inelastic=True):

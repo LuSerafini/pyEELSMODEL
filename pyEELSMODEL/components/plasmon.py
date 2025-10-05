@@ -11,7 +11,7 @@ import math
 
 class Plasmon(Component):
     """
-    A physical model of ZL and plasmon peaks This is not very adquate to use
+    A physical model of ZL and plasmon peaks. This is not very adquate to use
     for model based fitting. The description of the plasmon calculation can be
     found in the Egerton book, Edition 3 (p.139, formula 3.43c)
 
@@ -98,7 +98,7 @@ class Plasmon(Component):
 
     def calculate_plasmon(self, Ep, Ew, Eb, beta, E0):
         """
-        The drude model of the plasmon from which the enerrgy differential
+        The drude model of the plasmon from which the energy differential
         cross section is calculated. The description of the formula can be
         found in the Egerton book (p.139, formula 3.43c)
 

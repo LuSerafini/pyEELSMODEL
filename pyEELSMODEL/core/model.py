@@ -499,7 +499,7 @@ class Model(Spectrum):
         None.
 
         """
-        self.data += spectrum.data
+        self.data += spectrum.data.astype(np.float64) #I had to add .astype(np.float64) to get this working for Fisher Z when one of the parameters A,a,b was (very) high
         return self
 
     def __imul__(self, spectrum):

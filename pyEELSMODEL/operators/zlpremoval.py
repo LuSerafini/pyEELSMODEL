@@ -6,13 +6,11 @@ from pyEELSMODEL.components.gaussian import Gaussian
 from pyEELSMODEL.components.lorentzian import Lorentzian
 from pyEELSMODEL.components.voigt import Voigt
 from pyEELSMODEL.fitters.lsqfitter import LSQFitter
-from pyEELSMODEL.operators.multispectrumvisualizer import \
-    MultiSpectrumVisualizer
+from pyEELSMODEL.operators.multispectrumvisualizer import MultiSpectrumVisualizer
 import logging
 import numpy as np
 import matplotlib.pyplot as plt
 logger = logging.getLogger(__name__)
-
 
 class ZLPRemoval(Operator):
     """
@@ -96,6 +94,8 @@ class ZLPRemoval(Operator):
     def fitter(self, fit):
         self._fitter = fit
 
+
+
     def make_zeroloss_model(self):
         """
         Creates a model for the zero loss peak, this depends on which
@@ -115,11 +115,41 @@ class ZLPRemoval(Operator):
 
         comp.parameters[1].setboundaries(self.signal_range[0],
                                          self.signal_range[1], force=True)
-        comp.parameters[2].setboundaries(self.fwhm_boundaries[0],
+        comp.parameters[2].setboundaries(self.fwhm_boundaries[0],   #Luca: this is the gamma parameter of the Voigt curve, this is not exactly the fwhm
                                          self.fwhm_boundaries[1])
         m0.addcomponent(comp)
 
         self.model = m0
+
+    '''
+    #Luca: the parameter values with which the Voigt comp is initiated are far of and hence the fitting is bad, I quickly solve this by choosing more appropriate starting values
+
+    def make_zeroloss_model(self):
+        """
+        Creates a model for the zero loss peak, this depends on which
+        model_type is chosen when creating the background object. The model is
+        stored in the model attribute
+        """
+        specshape = self.spectrum.get_spectrumshape()
+        m0 = Model(specshape)
+        if self.model_type == 'Gaussian':
+            comp = Gaussian(specshape, A=1, centre=0, fwhm=1)
+        elif self.model_type == 'Lorentzian':
+            comp = Lorentzian(specshape, A=1, centre=0, fwhm=1)
+        elif self.model_type == 'Voigt':
+            comp = Voigt(specshape, A=17000, centre=0, gamma=0.032, sigma=0.03)
+        else:
+            print('model type not included in the list of possibilities')
+        
+        comp.parameters[0].setboundaries(10,20000000)
+        comp.parameters[1].setboundaries(-1,1)
+        #comp.parameters[2].setboundaries(0.01,0.06)   #Luca: this is the gamma parameter of the Voigt curve, this is not exactly the fwhm
+        #comp.parameters[3].setboundaries(0.01,0.06)   #Luca: this is the gamma parameter of the Voigt curve, this is not exactly the fwhm
+        
+        m0.addcomponent(comp)
+
+        self.model = m0
+    '''
 
     def estimate_start_param(self):
         start_param = np.zeros(self.model.getnumparameters())
@@ -151,8 +181,8 @@ class ZLPRemoval(Operator):
         start_param[:, :, 1] = self.spectrum.energy_axis[shift]
 
         # if voigt this is still  fine
-        # start_param[:, :, 2:] = 4*self.spectrum.dispersion
-        start_param[:, :, 2:] = 1
+        start_param[:, :, 2:] = 3*self.spectrum.dispersion
+        #tart_param[:, :, 2:] = 1
 
         self.start_param_multi = start_param
 
@@ -185,7 +215,7 @@ class ZLPRemoval(Operator):
         self.spectrum.exclude = np.ones(self.spectrum.size, dtype=bool)
         self.include_areas()
 
-        fit = LSQFitter(self.spectrum, self.model, use_bounds=True)
+        fit = LSQFitter(self.spectrum, self.model, use_bounds=True,method='trf') #method was not specified, therefore it would use 'ml' method by default that doesn't allow for use of boundaries
         if isinstance(self.spectrum, MultiSpectrum):
             fit.multi_fit(start_param=self.start_param_multi)
             self.fitter = fit

@@ -857,9 +857,10 @@ class Fitter:
             # print(np.sum(comp.data))
             # print('- - - - - ')
 
+        '''Luca 18/06/24:
         tempplt.plot(self.model.energy_axis, self.model.data, label='Model',
                      **kwargs)  # and the total spectrum
-
+        '''
         tempplt.fill_between(self.spectrum.energy_axis, 0,
                              self.spectrum.data.max(),
                              where=self.spectrum.exclude, color='green',
